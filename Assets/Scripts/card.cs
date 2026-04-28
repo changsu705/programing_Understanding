@@ -4,44 +4,35 @@ using UnityEngine.UI;
 
 public class Card : MonoBehaviour
 {
-    public float rotateY = 5f;
-    public TextMeshProUGUI text;
+    public float rotateY = 10f;
+    public TextMeshProUGUI text; // 인스펙터에서 미리 연결해두면 가장 좋습니다.
     public bool isFront = true;
-    private Quaternion flipRotation = Quaternion.Euler(0, 180f, 0);
-    private Quaternion originRotation = Quaternion.Euler(0, 0, 0);
     public int number;
     public CardGame cardGame;
     public bool isMatched = false;
 
+    private Quaternion flipRotation = Quaternion.Euler(0, 180f, 0);
+    private Quaternion originRotation = Quaternion.Euler(0, 0, 0);
+
     void Update()
     {
-        // 1. 회전 로직
         if (isFront)
-        {
             transform.rotation = Quaternion.Slerp(transform.rotation, originRotation, rotateY * Time.deltaTime);
-        }
         else
-        {
             transform.rotation = Quaternion.Slerp(transform.rotation, flipRotation, rotateY * Time.deltaTime);
-        }
 
-        // 2. [조건 2] 뒷면일 때 숫자 숨기기
-        // y축 회전값이 90도 이상일 때는 카드의 뒷면이 보이는 상태이므로 텍스트를 비활성화합니다.
-        float currentY = transform.eulerAngles.y;
-        if (currentY > 90f && currentY < 270f)
+        // 뒷면일 때 숫자 숨기기
+        float angle = transform.eulerAngles.y;
+        if (text != null)
         {
-            if (text != null) text.gameObject.SetActive(false);
-        }
-        else
-        {
-            if (text != null) text.gameObject.SetActive(true);
+            // 90도~270도 사이일 때 비활성화
+            text.gameObject.SetActive(!(angle > 90f && angle < 270f));
         }
     }
 
     public void ClickCard()
     {
-        if (isMatched || isFront) return; // 이미 맞췄거나 이미 앞면이면 무시
-        cardGame.OnClickCard(this);
+        if (!isMatched) cardGame.OnClickCard(this);
     }
 
     public void Flip(bool isFront)
@@ -49,11 +40,28 @@ public class Card : MonoBehaviour
         this.isFront = isFront;
     }
 
-    public void SetCard(int newNumber, Sprite sprite)
+    public void SetCardNumber(int newNumber)
     {
-        text = GetComponentInChildren<TextMeshProUGUI>();
+        // 핵심: text가 null이면 여기서 즉시 찾습니다.
+        if (text == null)
+        {
+            text = GetComponentInChildren<TextMeshProUGUI>();
+        }
+
         number = newNumber;
-        text.text = number.ToString();
+
+        if (text != null)
+        {
+            text.text = number.ToString();
+        }
+        else
+        {
+            Debug.LogError($"{gameObject.name}의 자식에서 TextMeshProUGUI를 찾을 수 없습니다!");
+        }
+    }
+
+    public void SetImage(Sprite sprite)
+    {
         GetComponent<Image>().sprite = sprite;
     }
 
