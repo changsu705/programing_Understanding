@@ -44,7 +44,7 @@ public class Item : MonoBehaviour
         // 2. 점수 추가
         if (GameController.instance != null)
         {
-            GameController.instance.AddScore(5);
+            GameController.instance.AddScore(5); 
         }
 
         // 3. 연출 시작 (빠르게 돌며 위로 뜨기)
